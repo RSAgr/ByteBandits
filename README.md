@@ -67,6 +67,8 @@ python -m pip install -r requirements-extension.txt
 
 1. For Gemini generation and inline suggestions, set `GEMINI_API_KEY` in a local
    `.env` file in the repository root. Keep this file out of version control.
+   The default model is `gemini-flash-latest`. To pin a model, set
+   `GEMINI_MODEL` to a model ID available to your account in the same file.
    Prompts and code context for these features go to the model provider.
 2. Open the repository folder in VS Code. Press **F5** with **Run Extension**
    selected to start the Extension Development Host.

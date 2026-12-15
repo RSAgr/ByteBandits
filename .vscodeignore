@@ -6,6 +6,7 @@
 !dist/extension.js
 !deploy.py
 !inferenceDropDown.py
+!gemini_client.py
 !inferenceGhost.py
 !inferenceLora.py
 !requirements-extension.txt
