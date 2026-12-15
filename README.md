@@ -1,11 +1,11 @@
-# AlgoMate - organization specific assistance
+# AlgoMate for Algorand
 
-AlgoMate is a VS Code extension that enhances Algorand smart contract development with AI-powered assistance. It helps developers create, edit, and deploy smart contracts more efficiently on the Algorand blockchain. We are offering two versions of our extension : 
-- LLM based (ideal for small users since the call is made through API)
-- SLM based (ideal for organizations wanting full privacy over model calls)
+AlgoMate is a VS Code extension for developing Algorand smart contracts in PyTeal.
+Open the code generator to draft a contract, or use the Python editor for inline
+and dropdown completions. The repository also includes a standalone MCP server
+that searches Algorand examples using PostgreSQL and pgvector.
 
-Refer to this presentation for a better understanding of the project : [Canva Link](https://www.canva.com/design/DAGpI6Uph7w/Lh5caAVq_RUpfJLE3NIzIA/edit)
-Refer to this video for the live demo : [Youtube Link](https://youtu.be/e8IfH2FDAbw?si=VRnxti8MqT8Us8P4)
+[Watch the demo](https://youtu.be/e8IfH2FDAbw?si=VRnxti8MqT8Us8P4) · [View the slides](https://www.canva.com/design/DAGpI6Uph7w/Lh5caAVq_RUpfJLE3NIzIA/edit)
 
 ## Recognition
 
@@ -35,12 +35,10 @@ Refer to this video for the live demo : [Youtube Link](https://youtu.be/e8IfH2FD
 - **Inline Documentation**: Automatic generation of docstrings and documentation
 - **Code Improvement Suggestions**: AI-powered code optimization recommendations
 
-### Difference from other AI
-- No Hallucinations due to RAG
-- Cosine Similarity to log down relevent examples from the community
-- Can be modified to have LLM as a fallback for SLM
-- Retry option with prompt and code passed as context
-- Direct Deployment options
+### Retrieval and review
+AlgoMate uses cosine similarity to retrieve relevant examples. Review generated
+code before running it. The deployment helper executes Python locally, so only
+deploy code you trust and understand.
 
 ### Supported Languages
 - Primary language: Python (PyTeal)
@@ -48,35 +46,43 @@ Refer to this video for the live demo : [Youtube Link](https://youtu.be/e8IfH2FD
 
 ## Getting Started
 
-### Prerequisites
-- Node.js (v14+)
-- VS Code (v1.70+)
-- Python 3.8+
-- Algorand Developer Tools (Goal, Sandbox, or TestNet access)
+### Run the VS Code extension
 
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/ByteBandits.git
-   cd ByteBandits
-   ```
+Use VS Code 1.99 or newer, Node.js 22 or 24, and Python 3.12. From a terminal run
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+git clone https://github.com/RSAgr/ByteBandits.git
+cd ByteBandits
+npm ci
+npm run package
+python -m venv .venv
+```
 
-3. Set up Python dependencies:
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or
+`source .venv/bin/activate` on macOS and Linux. Then run
 
-4. Set your Google API key in a `.env` file (if using LLM based):
-   ```
-   GEMINI_API_KEY=your_api_key_here
-   ```
+```bash
+python -m pip install -r requirements-extension.txt
+```
+
+1. For Gemini generation and inline suggestions, set `GEMINI_API_KEY` in a local
+   `.env` file in the repository root. Keep this file out of version control.
+   Prompts and code context for these features go to the model provider.
+2. Open the repository folder in VS Code. Press **F5** with **Run Extension**
+   selected to start the Extension Development Host.
+3. In the new window, open the Command Palette and run **Open Algorand Code Generator Panel**.
+   The panel should open without a database connection. The first completion
+   may download model files.
+
+The extension prefers the repository's `.venv` interpreter and falls back to
+`python` on PATH. The legacy `requirements.txt` includes training dependencies
+and is unnecessary for this setup.
+
+### Optional knowledge base
+
+The following steps are for standalone search. Use a separate Python 3.12
+environment (`python -m venv .venv-pg`) and activate it as above using
+`.venv-pg` in place of `.venv`. Start Docker before continuing.
 
 ### PostgreSQL vector store (Docker)
 
@@ -86,7 +92,8 @@ It contains `instruction`, a 384-dimension `instruction_embedding`, `code`, and
 `file_path`, repository name, or any other JSONL fields are retained in
 `metadata`.
 
-1. Copy `.env.example` to `.env` and set a local database password.
+1. Copy the PostgreSQL settings from `.env.example` into `.env`, preserving
+   existing entries. Set a local database password.
 2. Build and start PostgreSQL with pgvector (the image is built locally from
    PostgreSQL's official image for reliable Windows Docker Desktop support):
    ```bash
@@ -94,15 +101,9 @@ It contains `instruction`, a 384-dimension `instruction_embedding`, `code`, and
    ```
 3. Install the PostgreSQL importer dependencies, then import and embed the dataset:
    ```bash
-   pip install -r requirements-postgres.txt
+   python -m pip install -r requirements-postgres.txt
    python data/load_embeddings_to_postgres.py --input data/samples.jsonl
    ```
-
-Use a supported Python version for the selected packages. The legacy
-`requirements.txt` includes older training dependencies and is not compatible
-with Python 3.14; create the importer environment with Python 3.11 or 3.12 if
-the latest `sentence-transformers`/PyTorch wheels are unavailable for your
-machine.
 
 ### MCP knowledge search
 
@@ -117,7 +118,7 @@ Install the MCP/RAG dependencies in the same Python environment used by the
 PostgreSQL database setup, and ensure the database is running and populated:
 
 ```bash
-pip install -r requirements-mcp.txt
+python -m pip install -r requirements-mcp.txt
 python mcp_server.py
 ```
 
@@ -145,15 +146,17 @@ embedding and metadata instead of duplicating it. To inspect the data:
 docker compose exec postgres psql -U algomate -d algomate -c "SELECT id, instruction, metadata FROM instruction_documents LIMIT 5;"
 ```
 
-5. Build and run the extension in VS Code:
-   - Press `F5` to open a new VS Code window with the extension loaded
-   - Or use the command palette: `Developer: Run Extension`
+### Run the search tests
+
+With the MCP dependencies installed, run `python -m unittest discover -s tests -v`.
+These tests check the tool schema, input validation and query parameters
+without connecting to PostgreSQL or downloading a model.
 
 ## 🛠️ Usage
 
 1. Open the Algorand Contract Builder panel using the command palette (`Ctrl+Shift+P` or `Cmd+Shift+P`):
    ```
-   Open Algorand Contract Panel
+   Open Algorand Code Generator Panel
    ```
 
 2. Configure your contract:
@@ -162,7 +165,7 @@ docker compose exec postgres psql -U algomate -d algomate -c "SELECT id, instruc
    - Select the programming language
    - Enter any specific requirements
 
-3. Generate and deploy your contract with a single click
+3. Generate the contract, inspect the output and test it before deployment.
 
 ## 🤖 AI Features
 
