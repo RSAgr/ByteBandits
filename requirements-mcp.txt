@@ -1,0 +1,2 @@
+-r requirements-postgres.txt
+mcp>=1.12,<2

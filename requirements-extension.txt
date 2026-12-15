@@ -1,0 +1,11 @@
+# Runtime dependencies for the VS Code extension. Training is separate.
+python-dotenv>=1.0.1,<2
+google-generativeai>=0.8.5,<0.9
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+sentence-transformers>=3.4,<6
+torch>=2.6,<3
+transformers>=4.51,<5
+peft>=0.15,<0.19
+pyteal>=0.23,<0.28
+py-algorand-sdk>=2,<3

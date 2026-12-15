@@ -1,7 +1,10 @@
 {
   "name": "algo-dev-assistant",
-  "displayName": "algo-dev-assistant",
-  "description": "AI Assistant to help AlgoDEVs to develop in the Algorand Ecosystem",
+  "displayName": "AlgoMate for Algorand",
+  "publisher": "RSAgr",
+  "description": "Generate PyTeal smart contracts and get Python completions in VS Code with AlgoMate.",
+  "repository": "https://github.com/RSAgr/ByteBandits.git",
+  "license": "MIT",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.99.0"
@@ -37,7 +40,7 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.17.57",
     "@types/python-shell": "^0.4.2",
-    "@types/vscode": "^1.100.0",
+    "@types/vscode": "1.99.0",
     "@typescript-eslint/eslint-plugin": "^8.28.0",
     "@typescript-eslint/parser": "^8.28.0",
     "@vscode/test-cli": "^0.0.10",

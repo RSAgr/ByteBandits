@@ -4,16 +4,11 @@ import { PythonShell } from 'python-shell';
 import * as path from 'path';
 import * as fs from 'fs';
 
-// function getPythonPath(): string {
-//     const venvPath = path.join(__dirname, '..', '.venv', 'bin', 'python');
-//     console.log('Using Python path:', venvPath);
-//     return venvPath;
-// }
-
 function getPythonPath(): string {
-    // const pythonCommand = process.platform === 'win32' ? 'python' : 'python3';
-    // return pythonCommand;
-    return "python"
+    // F5 may start the extension host without the terminal's active environment.
+    const localPython = path.resolve(__dirname, '..', '.venv',
+        process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+    return fs.existsSync(localPython) ? localPython : 'python';
 }
 
 async function getDropdownSuggestions(prompt: string): Promise<string[]> {
@@ -166,7 +161,7 @@ export function activate(context: vscode.ExtensionContext) {
                 { enableScripts: true }
             );
 
-            panel.webview.html = getWebviewContent(panel.webview, context.extensionUri);
+            panel.webview.html = getWebviewContent();
 
             panel.webview.onDidReceiveMessage(async (message) => {
                 console.log('[Webview] Received message:', message);

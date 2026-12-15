@@ -22,6 +22,8 @@ wheels/
 
 # Virtual Environment
 .venv
+.venv-pg/
+*.vsix
 venv/
 ENV/
 
