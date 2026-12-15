@@ -142,7 +142,7 @@ export function activate(context: vscode.ExtensionContext) {
                     enableScripts: true,
                 }
             );
-            panel.webview.html = getWebviewContent(panel.webview, context.extensionUri);
+            panel.webview.html = getWebviewContent();
             panel.webview.onDidReceiveMessage(
                 async (message) => {
                     console.log('[Webview] Received message:', message);
